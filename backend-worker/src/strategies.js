@@ -4,6 +4,15 @@
 
 const mm = require('./mm-client');
 
+// Input Validation Helpers matching MetaMask Safety Rules
+function validateAddress(addr) {
+  return /^0x[0-9a-fA-F]{40}$/.test(addr);
+}
+
+function validateAmount(amount) {
+  return /^\d+\.?\d*$/.test(String(amount)) && parseFloat(amount) > 0;
+}
+
 // 1. NewsBet Template
 async function runNewsBet(agent, event, supabase) {
   const { session_token, outflow_limit, strategy_config } = agent;
@@ -14,6 +23,12 @@ async function runNewsBet(agent, event, supabase) {
   
   if (sentiment === 'positive') {
     const betSize = strategy_config.bet_size || 10;
+    
+    // Strict Input Validation Preflight
+    if (!validateAmount(betSize)) {
+      await log(supabase, agent.id, `Validation Failed: Order size ($${betSize}) must be a valid positive decimal. Aborting.`, 'error');
+      return;
+    }
     
     // Check outflow limit check
     if (betSize > outflow_limit) {
@@ -50,6 +65,16 @@ async function runYieldDelta(agent, event, supabase) {
 
   const size = strategy_config.trade_size || 50;
 
+  // Strict Input Validation Preflight
+  if (!validateAmount(size)) {
+    await log(supabase, agent.id, `Validation Failed: Trade size ($${size}) must be a valid positive decimal. Aborting.`, 'error');
+    return;
+  }
+  if (!/^\d+$/.test(String(spot_chain_id))) {
+    await log(supabase, agent.id, `Validation Failed: Spot Chain ID (${spot_chain_id}) must be a valid integer. Aborting.`, 'error');
+    return;
+  }
+
   if (funding_rate > (strategy_config.min_funding_rate || 10)) {
     await log(supabase, agent.id, `CLI command: mm perps deposit --venue hyperliquid --amount ${size}`, 'command');
     await log(supabase, agent.id, `Hyperliquid sub-account deposited with $${size} USDC.`, 'transaction');
@@ -80,6 +105,16 @@ async function runDeFiBodyguard(agent, event, supabase) {
 
   const threshold = strategy_config.safety_threshold || 1.3;
 
+  // Strict Input Validation Preflight
+  if (!validateAddress(pool_address) || !validateAddress(collateral_token)) {
+    await log(supabase, agent.id, `Validation Failed: Invalid addresses (pool: ${pool_address}, token: ${collateral_token}). Must be 0x-hex format.`, 'error');
+    return;
+  }
+  if (!/^\d+$/.test(String(chain_id))) {
+    await log(supabase, agent.id, `Validation Failed: Chain ID (${chain_id}) must be a valid integer. Aborting.`, 'error');
+    return;
+  }
+
   if (health_factor < threshold) {
     await log(supabase, agent.id, `Aave Health Factor (${health_factor}) fell below safety threshold (${threshold})! Initializing Protection protocol.`, 'warning');
     
@@ -108,6 +143,20 @@ async function runCopyGuard(agent, event, supabase) {
 
   await log(supabase, agent.id, `Smart Money wallet (${master_address}) transaction detected.`, 'info');
   await log(supabase, agent.id, `Replicating trade: Swap $${amount} to ${to_token} on chain ${chain_id}...`, 'info');
+
+  // Strict Input Validation Preflight
+  if (!validateAddress(master_address) || !validateAddress(to_token)) {
+    await log(supabase, agent.id, `Validation Failed: Invalid addresses (master: ${master_address}, token: ${to_token}). Must be 0x-hex format.`, 'error');
+    return;
+  }
+  if (!validateAmount(amount)) {
+    await log(supabase, agent.id, `Validation Failed: Copy amount ($${amount}) must be a valid positive decimal. Aborting.`, 'error');
+    return;
+  }
+  if (!/^\d+$/.test(String(chain_id))) {
+    await log(supabase, agent.id, `Validation Failed: Chain ID (${chain_id}) must be a valid integer. Aborting.`, 'error');
+    return;
+  }
 
   // Blockaid simulation
   await log(supabase, agent.id, `Running simulated Blockaid Threat Scan on contract ${to_token}...`, 'info');
