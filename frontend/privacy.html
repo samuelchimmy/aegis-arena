@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy | Aegis Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="index.css">
+  <style>
+    .static-content {
+      max-width: 800px;
+      margin: 40px auto;
+      line-height: 1.6;
+    }
+    .static-content h2 {
+      margin-top: 30px;
+      margin-bottom: 12px;
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+    }
+    .static-content p {
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      font-size: 15px;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-cyan);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 20px;
+      transition: opacity 0.2s;
+    }
+    .back-btn:hover {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container" style="grid-template-columns: 1fr;">
+    <main class="app-main" style="overflow-y: auto;">
+      <a href="index.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+      
+      <div class="static-content glass-panel">
+        <h1>Privacy Policy</h1>
+        <p>Last updated: June 27, 2026</p>
+        
+        <h2>1. Overview</h2>
+        <p>At Aegis Arena, we respect your privacy. Because Aegis Arena interfaces directly with self-custodial Web3 tools, we do not require nor collect your private keys, seed recovery phrases, or personal identity details. Your agent wallet operates via MetaMask's secure API session tokens.</p>
+        
+        <h2>2. Information We Collect</h2>
+        <p>To run the tournament and execute strategies, our Supabase backend collects:</p>
+        <ul>
+          <li>Your linked MetaMask public wallet address.</li>
+          <li>Your encrypted MetaMask CLI session token (cliToken:cliRefreshToken). This is encrypted in the database using advanced vault keys and is only decrypted in memory during active agent run cycles.</li>
+          <li>Agent configuration options (selected strategies, daily budget thresholds, and outflow limits).</li>
+          <li>Agent transaction histories and execution logs for display on your terminal dashboard.</li>
+        </ul>
+        
+        <h2>3. Key Security & Self-Custody</h2>
+        <p>Aegis Arena does not have custody of your funds. Keys are managed and secured server-side in a Trusted Execution Environment (TEE) via Cubist. Aegis Arena backend workers can only request transactions; they cannot sign transactions or move funds outside your configured on-chain policies.</p>
+        
+        <h2>4. Third-Party Integrations</h2>
+        <p>Our agents interact directly with third-party Web3 protocols (Hyperliquid, Polymarket, Aave V3, and decentralized exchanges). These integrations are governed by their respective privacy policies and terms.</p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "aegis-arena-backend-worker",
+  "version": "1.0.0",
+  "description": "Backend worker daemon running Aegis Arena MetaMask agents on Railway",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.43.0",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

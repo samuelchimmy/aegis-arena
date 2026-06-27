@@ -1,0 +1,22 @@
+# Aegis Arena | MetaMask AI Agent Showcase
+
+> Aegis Arena is a full-stack showcase application demonstrating the capabilities of the MetaMask Agent Wallet. It allows users to launch pre-configured autonomous agents that run on Hyperliquid, Polymarket, Aave V3, and spot swaps, all secured by on-chain policies and Blockaid scanning.
+
+## Key Features
+
+1. **Agent Creator Hub**: Launch predefined strategy templates (NewsBet, YieldDelta, DeFi Bodyguard, CopyGuard) without coding.
+2. **Policy Enforcement Console**: View and edit the active `policy.yaml` configuration, including rolling 24h USD outflow limits and contract allowlists.
+3. **Interactive Event Simulator**: Trigger simulated real-time events (breaking news, perp funding surges, Aave health factor drops, malicious honeypot contracts) and watch agents react.
+4. **MFA Verification Popup**: Simulate the mobile push notification and email validation modal that blocks the agent worker when a transaction exceeds the outflow limit or touches an un-allowlisted contract.
+
+## Tech Stack & Architecture
+
+- **Frontend**: Next.js/HTML5 static page deployed on Vercel utilizing custom dark-mode CSS variables and vanilla JS.
+- **Worker Daemon**: Node.js microservice running on Railway. Orchestrates wallet state using the `@metamask/agentic-sdk` and standard `mm` CLI commands.
+- **Database**: Supabase PostgreSQL DB storing real-time agent status, leaderboard PnL, and streaming CLI command logs.
+
+## API Integration & Supabase Tables
+
+- `/api/agents`: Retrieve or modify agent configurations.
+- `/api/logs`: Stream CLI outputs to the terminal console view.
+- Supabase Real-time: Subscribes to the `agent_logs` and `leaderboard` tables for live updates.

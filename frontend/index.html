@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- SEO Meta Tags -->
+  <title>Aegis Arena | Secure AI Agent Trading Tournament backed by MetaMask</title>
+  <meta name="description" content="Deploy, secure, and monitor autonomous AI trading agents in the Aegis Arena. Safe self-custody perps, prediction markets, and swaps backed by MetaMask Agent Wallet.">
+  <meta name="keywords" content="MetaMask, AI Agents, Web3, DeFi, Hyperliquid, Polymarket, Blockaid, Self-Custody, Trading Bot">
+  
+  <!-- OpenGraph Card -->
+  <meta property="og:title" content="Aegis Arena | Secure AI Agent Trading Tournament">
+  <meta property="og:description" content="Deploy autonomous trading agents safely. Outflow limits, Blockaid threat scans, and MEV protection enabled by MetaMask.">
+  <meta property="og:image" content="assets/banner.png">
+  <meta property="og:type" content="website">
+  
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Aegis Arena | AI Agent Wallet Tournament">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="index.css">
+  
+  <!-- Supabase CDN (optional for client data fetching) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <!-- Layout Container -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="brand">
+        <div class="logo-icon">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <span class="brand-name">AEGIS <span class="accent">ARENA</span></span>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-tab="dashboard">
+          <i class="fa-solid fa-chart-line"></i> Dashboard
+        </a>
+        <a href="#" class="nav-item" data-tab="creator">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Launch Agent
+        </a>
+        <a href="#" class="nav-item" data-tab="leaderboard">
+          <i class="fa-solid fa-trophy"></i> Leaderboard
+        </a>
+        <a href="#" class="nav-item" data-tab="policy">
+          <i class="fa-solid fa-sliders"></i> Security Policy
+        </a>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="sidebar-links" style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
+          <a href="about.html" style="color: var(--text-secondary); text-decoration: none;"><i class="fa-solid fa-info-circle"></i> About Us</a>
+          <a href="privacy.html" style="color: var(--text-secondary); text-decoration: none;"><i class="fa-solid fa-user-shield"></i> Privacy Policy</a>
+          <a href="terms.html" style="color: var(--text-secondary); text-decoration: none;"><i class="fa-solid fa-file-contract"></i> Terms of Service</a>
+        </div>
+        <div class="connection-status">
+          <span class="status-indicator online"></span>
+          <span>MetaMask Connected</span>
+        </div>
+      </div>
+    </aside>
+    
+    <!-- Main Content Area -->
+    <main class="app-main">
+      
+      <!-- Top Header Bar -->
+      <header class="app-header">
+        <div class="header-left">
+          <h1>Security-First Agent Hub</h1>
+          <p class="subtitle">Powered by MetaMask Agent Wallet TEE keys</p>
+        </div>
+        
+        <div class="header-right">
+          <!-- CLI Status Pill -->
+          <div class="status-pill initialized">
+            <i class="fa-solid fa-circle-check"></i> authenticated: true
+          </div>
+          <!-- BYOW Status Pill -->
+          <div class="status-pill mode">
+            <i class="fa-solid fa-server"></i> server-wallet (guard)
+          </div>
+          <!-- Wallet Address Display -->
+          <div class="wallet-display">
+            <span class="address">0x742d...f08e</span>
+            <button class="copy-btn" id="copyAddress"><i class="fa-regular fa-copy"></i></button>
+          </div>
+        </div>
+      </header>
+      
+      <!-- Tab Content Area -->
+      <div class="tab-content" id="dashboard-tab">
+        <!-- Stats Summary cards -->
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon purple"><i class="fa-solid fa-wallet"></i></div>
+            <div class="stat-info">
+              <span class="label">Total Wallet Balance</span>
+              <span class="value" id="walletBalance">$1,570.45 USDC</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fa-solid fa-robot"></i></div>
+            <div class="stat-info">
+              <span class="label">Active Agents</span>
+              <span class="value" id="activeAgentCount">4 / 8</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon cyan"><i class="fa-solid fa-arrow-trend-up"></i></div>
+            <div class="stat-info">
+              <span class="label">Tournament ROI</span>
+              <span class="value text-success" id="overallRoi">+14.2%</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange"><i class="fa-solid fa-shield-virus"></i></div>
+            <div class="stat-info">
+              <span class="label">Drained / Bounced Attempts</span>
+              <span class="value text-warning" id="bouncedTxs">12 Bounced</span>
+            </div>
+          </div>
+        </section>
+        
+        <!-- Live Workspace Grid -->
+        <section class="dashboard-body">
+          
+          <!-- Left Column: Active Agents -->
+          <div class="dashboard-left">
+            <h2 class="section-title">My Live Agents</h2>
+            <div class="agents-grid" id="agentsList">
+              <!-- Active agents dynamically injected -->
+            </div>
+          </div>
+          
+          <!-- Right Column: Live Event Simulator & Terminal Logs -->
+          <div class="dashboard-right">
+            
+            <!-- Live Simulator Dashboard -->
+            <div class="simulator-card glass-panel">
+              <h3><i class="fa-solid fa-gamepad"></i> Interactive Event Simulator</h3>
+              <p class="panel-desc">Trigger off-chain and market events to watch how active agents respond and MetaMask guardrails defend the capital.</p>
+              
+              <div class="simulator-buttons">
+                <button class="sim-btn" id="btnNews"><i class="fa-solid fa-newspaper"></i> Breaking News (NewsBet)</button>
+                <button class="sim-btn" id="btnRates"><i class="fa-solid fa-percentage"></i> Funding Surge (YieldDelta)</button>
+                <button class="sim-btn" id="btnHealth"><i class="fa-solid fa-heart-crack"></i> Leverage Risk (Aave Guard)</button>
+                <button class="sim-btn alert-trigger" id="btnHoneypot"><i class="fa-solid fa-biohazard"></i> Malicious Airdrop (Blockaid)</button>
+                <button class="sim-btn warning-trigger" id="btnOutflow"><i class="fa-solid fa-money-bill-transfer"></i> Huge Outflow (2FA Limit)</button>
+              </div>
+            </div>
+            
+            <!-- Live Terminal CLI Console -->
+            <div class="terminal-card glass-panel">
+              <div class="terminal-header">
+                <div class="terminal-dots">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="terminal-title">mm - agentic-cli@3.0.0</div>
+                <button class="clear-terminal-btn" id="clearTerminal"><i class="fa-solid fa-trash-can"></i></button>
+              </div>
+              <div class="terminal-body" id="terminalOutput">
+                <div class="term-line system">Initializing Aegis Arena command session...</div>
+                <div class="term-line system">Running `mm doctor` check...</div>
+                <div class="term-line success">doctor: CLI compatible, authenticated, initialized!</div>
+                <div class="term-line">mm wallet balance --chain 8453</div>
+                <div class="term-line output">USDC: 1250.45, ETH: 1.24</div>
+              </div>
+            </div>
+            
+          </div>
+        </section>
+      </div>
+      
+      <!-- Creator Tab -->
+      <div class="tab-content hidden" id="creator-tab">
+        <div class="creator-container glass-panel">
+          <div class="creator-header">
+            <h2>Fast Click Agent Launchpad</h2>
+            <p>Deploy a fully autonomous, pre-configured trading agent with custom security guardrails in 1 click.</p>
+          </div>
+          
+          <div class="creator-wizard">
+            
+            <!-- Template Selector -->
+            <div class="wizard-section">
+              <h3>1. Select Agent Strategy</h3>
+              <div class="template-selector-grid">
+                <div class="template-option active" data-template="newsbet">
+                  <div class="option-icon"><i class="fa-solid fa-newspaper"></i></div>
+                  <h4>NewsBet (Polymarket)</h4>
+                  <p>Sentiment-based prediction market bot betting on current events and news sentiment.</p>
+                </div>
+                <div class="template-option" data-template="yielddelta">
+                  <div class="option-icon"><i class="fa-solid fa-shuffle"></i></div>
+                  <h4>YieldDelta (Hyperliquid)</h4>
+                  <p>Neutralizes asset exposure by buying spot and shorting perp funding rates.</p>
+                </div>
+                <div class="template-option" data-template="bodyguard">
+                  <div class="option-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                  <h4>DeFi Bodyguard (Aave V3)</h4>
+                  <p>Liquidation guard keeping loans safe from liquidation by adding collateral automatically.</p>
+                </div>
+                <div class="template-option" data-template="copyguard">
+                  <div class="option-icon"><i class="fa-solid fa-copy"></i></div>
+                  <h4>CopyGuard (Mirror)</h4>
+                  <p>Securely mirrors top-trader wallets under Blockaid safety simulation policies.</p>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Parameters Config -->
+            <div class="wizard-section form-inputs">
+              <h3>2. Strategy Parameters</h3>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="agentName">Agent Name</label>
+                  <input type="text" id="agentName" placeholder="e.g. NewsBet Autopilot X">
+                </div>
+                <div class="form-group" id="betSizeGroup">
+                  <label for="betSize">Order size ($ USDC)</label>
+                  <input type="number" id="betSize" value="15">
+                </div>
+                <div class="form-group" id="thresholdGroup">
+                  <label for="thresholdVal">Target Threshold</label>
+                  <input type="number" id="thresholdVal" step="0.05" value="1.30" placeholder="Aave safety threshold or Min funding rate %">
+                </div>
+              </div>
+            </div>
+            
+            <!-- Security Guardrails -->
+            <div class="wizard-section policy-wizard">
+              <h3>3. Guard Mode Safety Policies</h3>
+              <div class="policy-wizard-grid">
+                <div class="policy-slider-group">
+                  <div class="slider-header">
+                    <label for="outflowLimitRange">Rolling 24h Outflow Limit</label>
+                    <span class="slider-val" id="limitRangeDisplay">$100 USDC</span>
+                  </div>
+                  <input type="range" min="10" max="1000" step="10" value="100" id="outflowLimitRange">
+                </div>
+                
+                <div class="allowlist-group">
+                  <label>Network Allowlist</label>
+                  <div class="checkbox-grid">
+                    <label><input type="checkbox" checked disabled> Base (Chain ID 8453)</label>
+                    <label><input type="checkbox" checked> Arbitrum (Chain ID 42161)</label>
+                    <label><input type="checkbox" checked> Polygon (Chain ID 137)</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="wizard-submit">
+              <button class="deploy-btn" id="btnDeployAgent"><i class="fa-solid fa-rocket"></i> Fast Deploy to Arena</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Leaderboard Tab -->
+      <div class="tab-content hidden" id="leaderboard-tab">
+        <div class="leaderboard-container glass-panel">
+          <div class="leaderboard-header">
+            <h2>Aegis Arena Global Standings</h2>
+            <p>Weekly rankings of all active AI agents. Compete with others to optimize strategies and secure capital.</p>
+          </div>
+          
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Agent</th>
+                <th>Template</th>
+                <th>Win Rate</th>
+                <th>24h Outflow</th>
+                <th>Security Score</th>
+                <th>ROI</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody">
+              <!-- Dynamically populated leaderboard -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- Policy Tab -->
+      <div class="tab-content hidden" id="policy-tab">
+        <div class="policy-container glass-panel">
+          <div class="policy-header">
+            <h2>Active MetaMask Security Policy</h2>
+            <p>Direct view of the wallet policy YAML stored on the TEE keys. Guard Mode ensures agents operate only inside this template.</p>
+          </div>
+          
+          <div class="policy-body">
+            <div class="policy-yaml-editor">
+              <div class="yaml-header">policy.yaml</div>
+              <textarea id="policyYamlText" readonly>
+# MetaMask Agent Wallet Security Policy
+# Mode: Guard Mode (active)
+
+version: "3"
+outflow_limit:
+  daily_usd: 100.00
+  simulation_check: true
+
+allowlists:
+  networks:
+    - 8453   # Base
+    - 42161  # Arbitrum
+    - 137    # Polygon
+  tokens:
+    - 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913  # USDC
+    - 0x1c47565cc52f6f595b13cfb56f54817478676235  # USDT
+    - 0x742d35Cc6634C0532925a3b844Bc454e4438f08e  # pUSD
+
+threat_detection:
+  blockaid_scan: mandatory
+  auto_bounce_malicious: true
+  flag_risky_contracts: verify_2fa
+              </textarea>
+            </div>
+            
+            <div class="policy-description">
+              <h3>Policy Guardrails active:</h3>
+              <ul>
+                <li><i class="fa-solid fa-circle-check text-success"></i> <strong>Outflow limits</strong> are computed on simulated balance delta prior to signing.</li>
+                <li><i class="fa-solid fa-circle-check text-success"></i> Swaps to tokens outside the allowlist trigger 2FA email/push notifications.</li>
+                <li><i class="fa-solid fa-circle-check text-success"></i> Honeypots and malicious contracts are auto-blocked by Blockaid scanning without 2FA bypass.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    </main>
+  </div>
+
+  <!-- 2FA Verification Modal -->
+  <div class="modal-overlay hidden" id="mfaModal">
+    <div class="mfa-card glass-panel animate-pop">
+      <div class="mfa-header">
+        <div class="mfa-alert-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+        <h3>MetaMask 2FA Security Approval</h3>
+        <p>A transaction requires manual approval. An email link and push notification have been sent to your connected MetaMask account.</p>
+      </div>
+      
+      <div class="mfa-tx-details">
+        <div class="detail-row">
+          <span class="lbl">Agent:</span>
+          <span class="val font-semibold" id="mfaAgentName">Smart Money Mirror</span>
+        </div>
+        <div class="detail-row">
+          <span class="lbl">Command:</span>
+          <span class="val code" id="mfaCommand">mm swap execute --quote-id q_138da82a</span>
+        </div>
+        <div class="detail-row">
+          <span class="lbl">Details:</span>
+          <span class="val text-warning" id="mfaDetails">Rolling 24h Outflow Limit Breached ($150 USDC requested, $100 daily limit)</span>
+        </div>
+      </div>
+      
+      <div class="mfa-actions">
+        <button class="mfa-btn approve" id="btnMfaApprove"><i class="fa-solid fa-check"></i> Approve Transaction</button>
+        <button class="mfa-btn reject" id="btnMfaReject"><i class="fa-solid fa-xmark"></i> Reject & Bounce</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Logic Client Side -->
+  <script src="app.js"></script>
+</body>
+</html>
