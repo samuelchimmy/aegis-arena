@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "metamask-agent-wallet": {
+      "source": "MetaMask/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/metamask-agent-wallet/SKILL.md",
+      "computedHash": "a974d37307cdc10eeda5405a8e33553bf4d0543b2b329c15accba855f8e33148"
+    },
+    "metamask-agent-workflows": {
+      "source": "MetaMask/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/metamask-agent-workflows/SKILL.md",
+      "computedHash": "713fae4af50dfc2bf1ea50c8dba0a5c543808e688e9b46e6ad099dc43e3f37bc"
+    }
+  }
+}
