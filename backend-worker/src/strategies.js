@@ -199,7 +199,11 @@ async function log(supabase, agentId, message, type = 'info') {
 
 async function updateAgentStatus(supabase, agentId, status) {
   if (!supabase) return;
-  await supabase.from('agents').update({ status }).eq('id', agentId);
+  const updateData = { status };
+  if (status === 'awaiting_2fa') {
+    updateData.pending_polling_id = `poll_mfa_${Math.random().toString(36).substring(2, 10)}`;
+  }
+  await supabase.from('agents').update(updateData).eq('id', agentId);
 }
 
 async function updatePNL(supabase, agentId, pnlChange) {

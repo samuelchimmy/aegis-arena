@@ -116,6 +116,30 @@ function getMockResponse(args) {
     };
   }
 
+  if (cmd.includes('login --token')) {
+    return {
+      ok: true,
+      data: {
+        mode: 'token',
+        signedInAs: 'Session (CLI Token)',
+        method: 'CLI Token',
+        projectId: 'BGgbfsKkEBSzruhivS7-VFjNFOis6kkgZ6klBhjzHaAF556Cdn6dv-yiRquimMO6t1e7P_NevJPDo3O47FQ30aU'
+      }
+    };
+  }
+
+  if (cmd.includes('wallet requests list')) {
+    return [];
+  }
+
+  if (cmd.includes('wallet requests watch')) {
+    return {
+      ok: true,
+      status: 'APPROVED',
+      txHash: '0x' + Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('')
+    };
+  }
+
   return { status: 'OK' };
 }
 
@@ -157,5 +181,9 @@ module.exports = {
   sendTransaction: (sessionToken, chainId, to, data, value = '0x0') => {
     const payload = JSON.stringify({ to, data, value });
     return runCLI(['wallet', 'send-transaction', '--chain-id', chainId, '--payload', payload], sessionToken);
-  }
+  },
+
+  loginWithToken: (token) => runCLI(['login', '--token', token]),
+  listRequests: (sessionToken) => runCLI(['wallet', 'requests', 'list'], sessionToken),
+  watchRequest: (sessionToken, pollingId) => runCLI(['wallet', 'requests', 'watch', pollingId], sessionToken)
 };

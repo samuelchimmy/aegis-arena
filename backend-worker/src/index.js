@@ -38,48 +38,112 @@ const mockEvents = {
   ]
 };
 
+const mm = require('./mm-client');
+
+// Helper to log actions securely to database or stdout
+async function log(supabaseClient, agentId, message, type) {
+  console.log(`[LOG - ${type.toUpperCase()}] ${message}`);
+  if (supabaseClient) {
+    await supabaseClient
+      .from('agent_logs')
+      .insert({ agent_id: agentId, message, type });
+  }
+}
+
+// Track actively watched polling IDs in memory to avoid duplicate background promises
+const watchedPolls = new Set();
+
 // Main processing tick
 async function processTick() {
   console.log('--- Processing Tick ---');
   
   let activeAgents = [];
+  let pending2FAAgents = [];
   
   if (supabase) {
-    const { data, error } = await supabase
+    // 1. Fetch active running agents
+    const { data: runningData, error: runningError } = await supabase
       .from('agents')
       .select('*')
       .eq('status', 'running');
       
-    if (error) {
-      console.error('Error fetching active agents:', error);
-      return;
+    if (runningError) {
+      console.error('Error fetching active agents:', runningError);
+    } else {
+      activeAgents = runningData || [];
     }
-    activeAgents = data;
+
+    // 2. Fetch agents waiting on 2FA
+    const { data: mfaData, error: mfaError } = await supabase
+      .from('agents')
+      .select('*')
+      .eq('status', 'awaiting_2fa');
+      
+    if (mfaError) {
+      console.error('Error fetching 2FA agents:', mfaError);
+    } else {
+      pending2FAAgents = mfaData || [];
+    }
   } else {
-    // In local simulated mode, mock 4 active running agents
+    // In local simulated mode, mock active running agents and a pending MFA check
     activeAgents = [
-      { id: 'agent-1', name: 'Polymarket News Bot', template_type: 'newsbet', status: 'running', wallet_address: '0x742d35Cc6634C0532925a3b844Bc454e4438f08e', outflow_limit: 100, allowed_tokens: [], strategy_config: { bet_size: 15 } },
-      { id: 'agent-2', name: 'Aave Bodyguard', template_type: 'bodyguard', status: 'running', wallet_address: '0x742d35Cc6634C0532925a3b844Bc454e4438f08e', outflow_limit: 200, allowed_tokens: [], strategy_config: { safety_threshold: 1.3 } },
-      { id: 'agent-3', name: 'HL Funding Farmer', template_type: 'yielddelta', status: 'running', wallet_address: '0x742d35Cc6634C0532925a3b844Bc454e4438f08e', outflow_limit: 500, allowed_tokens: [], strategy_config: { min_funding_rate: 12, trade_size: 100 } },
-      { id: 'agent-4', name: 'Smart Money Mirror', template_type: 'copyguard', status: 'running', wallet_address: '0x742d35Cc6634C0532925a3b844Bc454e4438f08e', outflow_limit: 100, allowed_tokens: [], strategy_config: {} }
+      { id: 'agent-1', name: 'Polymarket News Bot', template_type: 'newsbet', status: 'running', wallet_address: '0x742d35Cc6634C0532925a3b844Bc454e4438f08e', outflow_limit: 100, allowed_tokens: [], strategy_config: { bet_size: 15 } }
+    ];
+    pending2FAAgents = [
+      { id: 'agent-mfa', name: 'HL Protection Shield', template_type: 'yielddelta', status: 'awaiting_2fa', pending_polling_id: 'poll-12345', wallet_address: '0x742d35Cc6634C0532925a3b844Bc454e4438f08e', outflow_limit: 50, strategy_config: {} }
     ];
   }
 
-  if (activeAgents.length === 0) {
-    console.log('No running agents found.');
-    return;
+  // 3. Process running agents
+  if (activeAgents.length > 0) {
+    for (const agent of activeAgents) {
+      const template = agent.template_type;
+      const runner = strategies[template];
+      if (runner) {
+        const events = mockEvents[template];
+        const randomEvent = events[Math.floor(Math.random() * events.length)];
+        
+        console.log(`Running strategy ${template} for Agent ${agent.name}...`);
+        await runner(agent, randomEvent, supabase);
+      }
+    }
+  } else {
+    console.log('No active running agents found.');
   }
 
-  // Iterate over agents and run their corresponding strategy template with a random trigger event
-  for (const agent of activeAgents) {
-    const template = agent.template_type;
-    const runner = strategies[template];
-    if (runner) {
-      const events = mockEvents[template];
-      const randomEvent = events[Math.floor(Math.random() * events.length)];
-      
-      console.log(`Running strategy ${template} for Agent ${agent.name}...`);
-      await runner(agent, randomEvent, supabase);
+  // 4. Poll/Watch pending 2FA approvals asynchronously
+  for (const agent of pending2FAAgents) {
+    if (agent.pending_polling_id && !watchedPolls.has(agent.pending_polling_id)) {
+      const pollId = agent.pending_polling_id;
+      watchedPolls.add(pollId);
+      console.log(`[MFA WATCH] Initializing background listener for Agent ${agent.name} (Poll ID: ${pollId})...`);
+
+      mm.watchRequest(agent.session_token, pollId)
+        .then(async (response) => {
+          watchedPolls.delete(pollId);
+          if (response && response.status === 'APPROVED') {
+            await log(supabase, agent.id, `MetaMask Mobile MFA APPROVED by user! Resuming autonomous agent strategy loops.`, 'transaction');
+            if (supabase) {
+              await supabase
+                .from('agents')
+                .update({ status: 'running', pending_polling_id: null })
+                .eq('id', agent.id);
+            }
+          } else {
+            // Rejected or timed out
+            await log(supabase, agent.id, `MetaMask Mobile MFA REJECTED or cancelled. Stopping agent to protect capital.`, 'error');
+            if (supabase) {
+              await supabase
+                .from('agents')
+                .update({ status: 'stopped', pending_polling_id: null })
+                .eq('id', agent.id);
+            }
+          }
+        })
+        .catch(async (err) => {
+          watchedPolls.delete(pollId);
+          console.error(`[MFA ERROR] Polling watch failed for Agent ${agent.name}:`, err.message);
+        });
     }
   }
 }

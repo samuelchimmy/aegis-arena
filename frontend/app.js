@@ -4,7 +4,7 @@
 
 // Global State
 let state = {
-  walletAddress: '0x742d35Cc6634C0532925a3b844Bc454e4438f08e',
+  walletAddress: '0xaf0b339be3bd38374c28a3bc74aaa752dccd375c',
   walletBalance: 1570.45,
   bouncedCount: 12,
   agents: [
@@ -17,6 +17,59 @@ let state = {
   mfaQueue: [],
   activeTab: 'dashboard'
 };
+
+// Supabase Client Initialization on the Frontend (reads config from localStorage or fallback parameters)
+const supabaseUrl = localStorage.getItem('SUPABASE_URL') || '';
+const supabaseAnonKey = localStorage.getItem('SUPABASE_ANON_KEY') || '';
+let supabaseClient = null;
+
+if (typeof supabase !== 'undefined' && supabaseUrl && supabaseAnonKey) {
+  supabaseClient = supabase.createClient(supabaseUrl, supabaseAnonKey);
+}
+
+// Fetch and Sync Agents from Database if connected
+async function syncDatabase() {
+  if (!supabaseClient) return;
+  
+  try {
+    const { data: agentsData, error } = await supabaseClient
+      .from('agents')
+      .select('*');
+      
+    if (!error && agentsData) {
+      state.agents = agentsData.map(dbAgent => ({
+        id: dbAgent.id,
+        name: dbAgent.name,
+        template: dbAgent.template_type,
+        status: dbAgent.status,
+        balance: dbAgent.strategy_config.bet_size || dbAgent.strategy_config.trade_size || 50,
+        pnl: dbAgent.pnl_pct || 0.0,
+        threshold: dbAgent.strategy_config.safety_threshold || dbAgent.strategy_config.min_funding_rate || 0,
+        limit: dbAgent.outflow_limit,
+        pending_polling_id: dbAgent.pending_polling_id
+      }));
+      renderAgents();
+      
+      // Auto-populate active MFA modal if an agent is awaiting 2FA
+      const activeMfa = state.agents.find(a => a.status === 'awaiting_2fa');
+      if (activeMfa && !state.mfaQueue.find(q => q.id === activeMfa.id)) {
+        state.mfaQueue.push(activeMfa);
+        document.getElementById('mfaAgentName').innerText = activeMfa.name;
+        document.getElementById('mfaCommand').innerText = `mm execution watch --polling-id ${activeMfa.pending_polling_id}`;
+        document.getElementById('mfaDetails').innerText = `MFA check triggered on MetaMask Mobile. Waiting for approval...`;
+        document.getElementById('mfaModal').classList.remove('hidden');
+      }
+    }
+  } catch (err) {
+    console.error('Database sync failed:', err);
+  }
+}
+
+// Sync database every 5 seconds
+if (supabaseClient) {
+  setInterval(syncDatabase, 5000);
+  syncDatabase();
+}
 
 // UI Elements
 const tabs = document.querySelectorAll('.nav-item');

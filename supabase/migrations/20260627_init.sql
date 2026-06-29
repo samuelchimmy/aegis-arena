@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS public.agents (
     allowed_tokens TEXT[] DEFAULT '{}'::TEXT[] NOT NULL,
     strategy_config JSONB DEFAULT '{}'::JSONB NOT NULL,
     pnl_pct NUMERIC DEFAULT 0.0 NOT NULL,
+    pending_polling_id TEXT, -- Active transaction polling ID awaiting MFA approval
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
